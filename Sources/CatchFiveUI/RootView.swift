@@ -18,6 +18,11 @@ public struct RootView: View {
     @State private var showTips = false
     /// The dealt opening (D135) covers the first screen until it finishes or is tapped; staged screenshots skip it.
     @State private var loading = true
+    /// A guest build opens on her letter (D194): it is the first screen until she keeps it, then the dealt opening
+    /// and the home page follow.
+    @State private var showLetter: Bool
+    /// Her dog's run follows the letter (D195), when the build carries its pictures; nil once it has played.
+    @State private var dogAfterLetter: GuestDogRun.Frames?
     /// The `home-tips` stage keeps the tip card up for its screenshot.
     private let holdTips: Bool
     /// The menu opens with the Solo or Pass and play question up (the `picker` launch stage).
@@ -27,6 +32,7 @@ public struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     /// `stage` opens a named state directly, for headless screenshots: `picker` (the New match question),
+    /// `letter` (the guest's letter up as the first screen, D194),
     /// `curtain` (a fresh pass-and-play match waiting for its first player) or `seat` (that player's table);
     /// `pass-table` (pass and play mid-hand, a player other than the first holding the phone);
     /// solo `draw` (the draw for dealer), `bidding` (your bid, a bid and a pass already in the boxes), `trump` (your trump choice), `table` (your play,
@@ -163,13 +169,17 @@ public struct RootView: View {
         if stage == "demo" { model.settings.hasSeenTallyDemo = false }
         _model = StateObject(wrappedValue: model)
         _tutorial = StateObject(wrappedValue: model.makeTutorial())
+        let letterFirst = Self.opensOnLetter(stage: stage, hasNote: GuestNote.current != nil,
+                                             seen: UserDefaults.standard.bool(forKey: GuestNote.seenKey))
+        _showLetter = State(initialValue: letterFirst)
+        _dogAfterLetter = State(initialValue: letterFirst ? GuestDogRun.carried : nil)
         let screen: Screen = switch stage {
         case "login": .login
-        case "picker", "stats", "settings", "howto", "rules", "signoff", "home", "play", "note", "guest", "practice", "chat", "built": .menu
+        case "picker", "stats", "settings", "howto", "rules", "signoff", "home", "play", "note", "letter", "guest", "practice", "chat", "built": .menu
         case "curtain", "seat", "pass-table", "draw", "bidding", "dealer-forced", "trump", "table", "table-rules", "table-rules-fold", "dealer-bidder", "pause", "result", "review", "review-tricks", "over",
              "home-tips", "home-whywe", "ninewin", "ninelose", "won", "confirm9", "bold", "five", "handline", "panel", "demo": .table
         default: Self.initialScreen(for: model.settings, matchInProgress: model.matchInProgress,
-                                    leftTableAgo: stage == nil ? Self.leftTableAgo() : nil)
+                                    leftTableAgo: stage == nil ? Self.leftTableAgo() : nil, opensOnLetter: letterFirst)
         }
         _screen = State(initialValue: screen)
         // Coming straight back to the table (D144) skips the dealt opening as well as the menu.
@@ -224,11 +234,21 @@ public struct RootView: View {
     /// Back to the table. The one exception is a short absence (D144): a player who left the app from the table
     /// less than `resumeWindow` ago, and whose match is still in progress, is put straight back on the table,
     /// because the phone may have closed the app behind their back.
-    nonisolated static func initialScreen(for settings: Settings, matchInProgress: Bool, leftTableAgo: TimeInterval? = nil) -> Screen {
+    nonisolated static func initialScreen(for settings: Settings, matchInProgress: Bool, leftTableAgo: TimeInterval? = nil,
+                                          opensOnLetter: Bool = false) -> Screen {
+        // Her letter leads to the home page (D194); setting up a player waits until she taps Play.
+        if opensOnLetter { return .menu }
         if !settings.hasSignedIn { return .login }
         if !settings.hasSeenRules { return .intro }
         if matchInProgress, let leftTableAgo, leftTableAgo >= 0, leftTableAgo < resumeWindow { return .table }
         return .menu
+    }
+
+    /// Whether this launch starts on the guest's letter (D194): a build that carries one, until it has been opened.
+    /// Screenshot stages skip it, except `letter`, which holds it up whether or not it was opened.
+    nonisolated static func opensOnLetter(stage: String?, hasNote: Bool, seen: Bool) -> Bool {
+        guard hasNote else { return false }
+        return stage == "letter" || (stage == nil && !seen)
     }
 
     /// How long after leaving the table a launch still counts as coming back to it.
@@ -293,8 +313,29 @@ public struct RootView: View {
             }
         }
         .overlay {
-            if loading, ScreenshotStage.name == nil || ScreenshotStage.name == "loading" {
-                LoadingView { withAnimation(.easeOut(duration: 0.35)) { loading = false } }.transition(.opacity)
+            // The deal waits for the letter and the dog: it arrives whole under them as they fade, so the home page never shows between.
+            if loading, !showLetter, dogAfterLetter == nil, ScreenshotStage.name == nil || ScreenshotStage.name == "loading" {
+                LoadingView { withAnimation(.easeOut(duration: 0.35)) { loading = false } }
+                    .transition(.asymmetric(insertion: .identity, removal: .opacity))
+            }
+        }
+        // Her dog runs up through the snow once the letter is kept (D195), under the letter as that fades.
+        .overlay {
+            if !showLetter, let frames = dogAfterLetter {
+                GuestDogInterlude(frames: frames, colours: model.settings.tableColours) {
+                    withAnimation(motion) { dogAfterLetter = nil }
+                }
+                .transition(.asymmetric(insertion: .identity, removal: .opacity))
+            }
+        }
+        // Her letter is the first screen (D194), lying on the bare wood until she keeps it.
+        .overlay {
+            if showLetter, let note = GuestNote.current {
+                ZStack {
+                    WoodGrainView().ignoresSafeArea()
+                    GuestNoteCard(note: note) { withAnimation(motion) { showLetter = false } }
+                }
+                .transition(.opacity)
             }
         }
         .preferredColorScheme(.dark)

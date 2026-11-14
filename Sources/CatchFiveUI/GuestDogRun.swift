@@ -58,6 +58,12 @@ struct GuestDogRun: View {
     @State private var began = Date()
 
     static let seenKey = "guestDogRunSeen"
+    /// Set once the run has played straight after her letter at launch (D195).
+    static let launchKey = "guestDogRunAtLaunch"
+
+    /// Whether her page plays the run by itself: only until it has been seen, there or after her letter (D195).
+    /// A page that skips it still opens on the swans.
+    static func playsOnPage(seen: Bool, ranAtLaunch: Bool) -> Bool { !seen && !ranAtLaunch }
 
     /// Existing running pictures remain optional, as does the recovered establishing still.
     static var carried: Frames? {
@@ -98,5 +104,37 @@ struct GuestDogRun: View {
                             : "A golden retriever running up through the snow")
         .onAppear { began = Date() }
         .onChange(of: reduceMotion) { _, _ in began = Date() }
+    }
+}
+
+/// Her dog's run as a moment of its own, straight after her letter at launch (D195): it plays once on the dark
+/// cloth of her page and moves on by itself, and a tap moves on sooner. With Reduce Motion the snowy-nose still
+/// is held for a moment instead, as the dealt opening holds its five.
+struct GuestDogInterlude: View {
+    let frames: GuestDogRun.Frames
+    let colours: Settings.TableColours
+    let onDone: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// How long the still stays up under Reduce Motion.
+    static let stillHold = 1.6
+
+    var body: some View {
+        GuestDogRun(frames: frames)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background { HomeFelt(colours: colours) }
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onDone)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(reduceMotion ? "A golden retriever with a little snow on her nose"
+                                             : "A golden retriever running up through the snow")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint("Opens the game")
+            .accessibilityAction(.escape, onDone)
+            .onAppear { UserDefaults.standard.set(true, forKey: GuestDogRun.launchKey) }
+            .task(id: reduceMotion) {
+                do { try await Task.sleep(for: .seconds(reduceMotion ? Self.stillHold : frames.duration)) } catch { return }
+                if !Task.isCancelled { onDone() }
+            }
     }
 }

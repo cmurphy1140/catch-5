@@ -10,6 +10,18 @@ import Testing
     #expect(full.last == 0.90)
 }
 
+@MainActor @Test func theDogRunsByItselfOnceAfterHerLetterOrOnHerPage() {
+    // The run follows her letter at launch (D195); her page then opens on the swans and keeps the paw print.
+    #expect(GuestDogRun.playsOnPage(seen: false, ranAtLaunch: false))
+    #expect(!GuestDogRun.playsOnPage(seen: false, ranAtLaunch: true))
+    #expect(!GuestDogRun.playsOnPage(seen: true, ranAtLaunch: false))
+    #expect(!GuestDogRun.playsOnPage(seen: true, ranAtLaunch: true))
+    #expect(GuestDogRun.launchKey != GuestDogRun.seenKey)
+    // Under Reduce Motion the still is held about as long as the run itself would take, not left waiting.
+    let run = GuestDogRunMotion.holds(runningFrames: 8, intro: true).reduce(0, +)
+    #expect(GuestDogInterlude.stillHold > 1 && GuestDogInterlude.stillHold < run)
+}
+
 @Test func approvedDogRunMovesAtItsRecordedBoundariesAndKeepsTheLastStill() {
     let holds = GuestDogRunMotion.holds(runningFrames: 8, intro: true)
     #expect(GuestDogRunMotion.frame(at: -2, holds: holds).index == 0)

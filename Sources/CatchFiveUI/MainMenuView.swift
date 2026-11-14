@@ -103,7 +103,12 @@ struct MainMenuView: View {
         showStatistics = true
     }
 
-    private func openPlay() { menuOpen = false; withAnimation(Theme.Motion.overlay) { showPlay = true } }
+    /// A guest who came here straight from her letter (D194) has no player yet: Play sets one up first.
+    private func openPlay() {
+        menuOpen = false
+        guard model.settings.hasSignedIn else { onNewPlayer(); return }
+        withAnimation(Theme.Motion.overlay) { showPlay = true }
+    }
 
     /// Opens the helper from the opening page (D120). No game goes along: out here it is company, not a coach.
     private func openSupport(asking question: String? = nil) {

@@ -576,6 +576,21 @@ import Testing
     #expect(RootView.initialScreen(for: Settings(hasSeenRules: true, playerName: "Connor"), matchInProgress: false) == .menu)
 }
 
+@MainActor @Test func aGuestBuildOpensOnHerLetterThenTheHomePage() {
+    // The letter is the first screen until it has been opened (D194); screenshot stages skip it, except `letter`.
+    #expect(RootView.opensOnLetter(stage: nil, hasNote: true, seen: false))
+    #expect(!RootView.opensOnLetter(stage: nil, hasNote: true, seen: true))
+    #expect(!RootView.opensOnLetter(stage: nil, hasNote: false, seen: false))
+    #expect(!RootView.opensOnLetter(stage: "home", hasNote: true, seen: false))
+    #expect(RootView.opensOnLetter(stage: "letter", hasNote: true, seen: true))
+    #expect(!RootView.opensOnLetter(stage: "letter", hasNote: false, seen: false))
+    // Behind the letter is the home page, even on a phone with no player yet or one that just left the table.
+    #expect(RootView.initialScreen(for: Settings(), matchInProgress: false, opensOnLetter: true) == .menu)
+    #expect(RootView.initialScreen(for: Settings(playerName: "Emma"), matchInProgress: false, opensOnLetter: true) == .menu)
+    #expect(RootView.initialScreen(for: Settings(hasSeenRules: true, playerName: "Emma"), matchInProgress: true,
+                                   leftTableAgo: 60, opensOnLetter: true) == .menu)
+}
+
 @MainActor @Test func rootNeverSignedInAlwaysGoesToLoginEvenWithAMatchInProgress() {
     #expect(RootView.initialScreen(for: Settings(), matchInProgress: true) == .login)
 }

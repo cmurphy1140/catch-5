@@ -48,8 +48,10 @@ struct GuestPage: View {
     @State private var breathing = false
     /// Her dog's run through the snow, played once before the swans (D182), when the build carries its pictures.
     @State private var dogRun = GuestDogRun.carried
-    /// It plays by itself the first time only; after that the paw print beside her calls the dog.
-    @State private var running = !UserDefaults.standard.bool(forKey: GuestDogRun.seenKey)
+    /// It plays by itself the first time only, here or after her letter at launch (D195); after that the paw print
+    /// beside her calls the dog.
+    @State private var running = GuestDogRun.playsOnPage(seen: UserDefaults.standard.bool(forKey: GuestDogRun.seenKey),
+                                                         ranAtLaunch: UserDefaults.standard.bool(forKey: GuestDogRun.launchKey))
     private let looks = GuestLook.all
 
     private static let last = 4
@@ -128,7 +130,11 @@ struct GuestPage: View {
     }
 
     private func present() async {
-        guard running else { await open(); return }
+        guard running else {
+            // The run already played after her letter (D195): this visit opens on the swans, and the page then counts as seen.
+            if UserDefaults.standard.bool(forKey: GuestDogRun.launchKey) { UserDefaults.standard.set(true, forKey: GuestDogRun.seenKey) }
+            await open(); return
+        }
         guard let dogRun else { running = false; return }
         // A still is kept until Back or the letter is chosen, rather than timing out while it is being explored.
         guard !reduceMotion else { beat = Self.last; return }

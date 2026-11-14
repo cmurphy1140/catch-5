@@ -1586,3 +1586,32 @@ passed, so as dealer you must bid at least 2.") pushed the heading onto the part
 only its text's height in the column, and the panel's bottom padding drops from 24 to 10. The sentence, the tiles
 and the heading's size are unchanged. Seen in the simulator on an iPhone 17 at the default text size, in the
 `bidding`, `dealer-forced`, `trump` and `bold` stages. Not checked at larger text sizes or on the small iPhone.
+
+## D194. A guest build opens on her letter, then the home page (2026-11-14, proposed)
+
+Connor: "I want the first screen to be the note to her.. then the one I attached" (the home page). A build that
+carries the letter starts on it until it has been opened (`RootView.opensOnLetter`, the flag still
+`GuestNote.seenKey`): the swan card lies on the bare wood before anything else, "Keep it" lets the dealt opening
+(D135) run, and that lifts onto the home page. Behind the letter the first screen is always the home page
+(`RootView.initialScreen`, `opensOnLetter`), even on a phone with no player yet, so "Set up your player" (D191)
+waits for her first tap on Play (`MainMenuView.openPlay`). After that the letter is in the mailbox as before
+(D186), and the place card of D138 has no first visit left to wait for. Builds without the letter, and every later
+launch, are unchanged. A `letter` screenshot stage holds it up. The words are Connor's own, in the git-ignored
+`GuestNote.dataset`. `aGuestBuildOpensOnHerLetterThenTheHomePage` holds the launch rule. Seen in the simulator on
+the `Catch 5 iPhone` device, with a saved player and without one: the letter, the deal, the home page, and Play
+leading to "Set up your player". Not checked on a phone, at larger text sizes or with VoiceOver.
+
+## D195. Her dog runs up after the letter (2026-11-14, proposed)
+
+Connor, asked whether the dog's run should play somewhere else: "After the letter". On a launch that opens on
+the letter (D194), "Keep it" now gives way to her dog's run through the snow (`GuestDogInterlude`, the same nine
+pictures and holds as D182 and D189) on the dark cloth of her page; then the dealt opening and the home page
+follow as before. The run starts under the letter as that fades, and the deal arrives under the run, so the home
+page never shows between them. A tap moves on sooner; with Reduce Motion the snowy-nose still is held for
+`GuestDogInterlude.stillHold` and then moves on, as the dealt opening holds its five, since nothing on this screen
+waits to be explored. Having run at launch (`GuestDogRun.launchKey`), the run does not play by itself again on her
+page (`GuestDogRun.playsOnPage`): her first visit opens on the swans, counts as seen, and the paw print still
+calls the dog. A build without the dog's pictures goes from the letter to the deal as in D194.
+`theDogRunsByItselfOnceAfterHerLetterOrOnHerPage` holds the rule. Seen in the simulator on the `Catch 5 iPhone`
+device as a recording: letter, run, deal, home; then her page's first visit (swans, no run) and second (settled,
+paw print). Not checked on a phone, with Reduce Motion or with VoiceOver.
