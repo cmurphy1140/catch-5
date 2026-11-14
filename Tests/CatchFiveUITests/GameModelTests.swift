@@ -591,6 +591,18 @@ import Testing
                                    leftTableAgo: 60, opensOnLetter: true) == .menu)
 }
 
+@MainActor @Test func herDogOpensEveryOrdinaryLaunch() {
+    // After her letter the first time (D195), then right at the start of every launch after it (D196).
+    #expect(RootView.dogRunsAtLaunch(stage: nil, opensOnLetter: true, resumesTable: false))
+    #expect(RootView.dogRunsAtLaunch(stage: nil, opensOnLetter: false, resumesTable: false))
+    #expect(RootView.dogRunsAtLaunch(stage: "letter", opensOnLetter: true, resumesTable: false))
+    // Coming straight back to the table (D144) goes without her, and so do the screenshot stages.
+    #expect(!RootView.dogRunsAtLaunch(stage: nil, opensOnLetter: false, resumesTable: true))
+    #expect(!RootView.dogRunsAtLaunch(stage: "home", opensOnLetter: false, resumesTable: false))
+    #expect(!RootView.dogRunsAtLaunch(stage: "loading", opensOnLetter: false, resumesTable: false))
+    #expect(!RootView.dogRunsAtLaunch(stage: "table", opensOnLetter: false, resumesTable: true))
+}
+
 @MainActor @Test func rootNeverSignedInAlwaysGoesToLoginEvenWithAMatchInProgress() {
     #expect(RootView.initialScreen(for: Settings(), matchInProgress: true) == .login)
 }

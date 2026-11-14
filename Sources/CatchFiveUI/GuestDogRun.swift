@@ -58,7 +58,7 @@ struct GuestDogRun: View {
     @State private var began = Date()
 
     static let seenKey = "guestDogRunSeen"
-    /// Set once the run has played straight after her letter at launch (D195).
+    /// Set once the run has played at launch: after her letter (D195), or opening the app (D196).
     static let launchKey = "guestDogRunAtLaunch"
 
     /// Whether her page plays the run by itself: only until it has been seen, there or after her letter (D195).
@@ -107,9 +107,10 @@ struct GuestDogRun: View {
     }
 }
 
-/// Her dog's run as a moment of its own, straight after her letter at launch (D195): it plays once on the dark
-/// cloth of her page and moves on by itself, and a tap moves on sooner. With Reduce Motion the snowy-nose still
-/// is held for a moment instead, as the dealt opening holds its five.
+/// Her dog's run as a moment of its own at launch, after her letter the first time (D195) and opening the app
+/// every time after it (D196): it plays once on the dark cloth of her page and moves on by itself, and a tap
+/// moves on sooner. With Reduce Motion the snowy-nose still is held for a moment instead, as the dealt opening
+/// holds its five.
 struct GuestDogInterlude: View {
     let frames: GuestDogRun.Frames
     let colours: Settings.TableColours

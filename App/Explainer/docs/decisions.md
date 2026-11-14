@@ -1632,3 +1632,16 @@ calls the dog. A build without the dog's pictures goes from the letter to the de
 `theDogRunsByItselfOnceAfterHerLetterOrOnHerPage` holds the rule. Seen in the simulator on the `Catch 5 iPhone`
 device as a recording: letter, run, deal, home; then her page's first visit (swans, no run) and second (settled,
 paw print). Not checked on a phone, with Reduce Motion or with VoiceOver.
+
+## D196. Her dog opens the app every time (2026-11-14, proposed)
+
+Connor, on a phone that had already kept the letter: "what happened to the dog running right at the beggin too? i
+want that". The run had played only once, after the letter (D195), so every later launch went straight to the
+deal. Now a build that carries the dog's pictures opens on her run at every ordinary launch
+(`RootView.dogRunsAtLaunch`): after the letter the first time, and as the very first thing after that, with the
+dealt opening and the home page following as before. Two launches go without her: coming straight back to the
+table within the resume window (D144), where the phone closed the app behind a game in play, and the screenshot
+stages, except `letter`. A tap still moves on at once, and Reduce Motion still holds the snowy-nose still for
+`GuestDogInterlude.stillHold`. Her page is unchanged from D195: it opens on the swans and the paw print calls
+the dog. `herDogOpensEveryOrdinaryLaunch` holds the rule. Seen in the simulator on the `Catch 5 iPhone` device
+as a recording of a second launch: run, deal, home. Not checked on a phone, with Reduce Motion or with VoiceOver.

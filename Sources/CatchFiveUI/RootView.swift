@@ -21,8 +21,9 @@ public struct RootView: View {
     /// A guest build opens on her letter (D194): it is the first screen until she keeps it, then the dealt opening
     /// and the home page follow.
     @State private var showLetter: Bool
-    /// Her dog's run follows the letter (D195), when the build carries its pictures; nil once it has played.
-    @State private var dogAfterLetter: GuestDogRun.Frames?
+    /// Her dog's run opens the app when the build carries its pictures: after the letter the first time (D195),
+    /// right at the start of every launch after it (D196); nil once it has played.
+    @State private var launchDog: GuestDogRun.Frames?
     /// The `home-tips` stage keeps the tip card up for its screenshot.
     private let holdTips: Bool
     /// The menu opens with the Solo or Pass and play question up (the `picker` launch stage).
@@ -172,7 +173,6 @@ public struct RootView: View {
         let letterFirst = Self.opensOnLetter(stage: stage, hasNote: GuestNote.current != nil,
                                              seen: UserDefaults.standard.bool(forKey: GuestNote.seenKey))
         _showLetter = State(initialValue: letterFirst)
-        _dogAfterLetter = State(initialValue: letterFirst ? GuestDogRun.carried : nil)
         let screen: Screen = switch stage {
         case "login": .login
         case "picker", "stats", "settings", "howto", "rules", "signoff", "home", "play", "note", "letter", "guest", "practice", "chat", "built": .menu
@@ -182,6 +182,8 @@ public struct RootView: View {
                                     leftTableAgo: stage == nil ? Self.leftTableAgo() : nil, opensOnLetter: letterFirst)
         }
         _screen = State(initialValue: screen)
+        let dogFirst = Self.dogRunsAtLaunch(stage: stage, opensOnLetter: letterFirst, resumesTable: screen == .table)
+        _launchDog = State(initialValue: dogFirst ? GuestDogRun.carried : nil)
         // Coming straight back to the table (D144) skips the dealt opening as well as the menu.
         _loading = State(initialValue: !(stage == nil && screen == .table))
         TableTrace.log("launch onto \(screen), match in progress \(model.matchInProgress)")
@@ -251,6 +253,13 @@ public struct RootView: View {
         return stage == "letter" || (stage == nil && !seen)
     }
 
+    /// Whether her dog's run opens this launch: after her letter the first time (D195), and right at the start of
+    /// every ordinary launch after it (D196). Coming straight back to the table (D144) goes without her, as do the
+    /// screenshot stages, except `letter`.
+    nonisolated static func dogRunsAtLaunch(stage: String?, opensOnLetter: Bool, resumesTable: Bool) -> Bool {
+        opensOnLetter || (stage == nil && !resumesTable)
+    }
+
     /// How long after leaving the table a launch still counts as coming back to it.
     nonisolated static let resumeWindow: TimeInterval = 30 * 60
     nonisolated static let leftTableKey = "resume.leftTableAt"
@@ -314,16 +323,17 @@ public struct RootView: View {
         }
         .overlay {
             // The deal waits for the letter and the dog: it arrives whole under them as they fade, so the home page never shows between.
-            if loading, !showLetter, dogAfterLetter == nil, ScreenshotStage.name == nil || ScreenshotStage.name == "loading" {
+            if loading, !showLetter, launchDog == nil, ScreenshotStage.name == nil || ScreenshotStage.name == "loading" {
                 LoadingView { withAnimation(.easeOut(duration: 0.35)) { loading = false } }
                     .transition(.asymmetric(insertion: .identity, removal: .opacity))
             }
         }
-        // Her dog runs up through the snow once the letter is kept (D195), under the letter as that fades.
+        // Her dog runs up through the snow before the deal: under the letter as that fades the first time (D195),
+        // and as the very first thing on every launch after it (D196).
         .overlay {
-            if !showLetter, let frames = dogAfterLetter {
+            if !showLetter, let frames = launchDog {
                 GuestDogInterlude(frames: frames, colours: model.settings.tableColours) {
-                    withAnimation(motion) { dogAfterLetter = nil }
+                    withAnimation(motion) { launchDog = nil }
                 }
                 .transition(.asymmetric(insertion: .identity, removal: .opacity))
             }
