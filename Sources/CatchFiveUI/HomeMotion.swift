@@ -6,16 +6,20 @@ import CoreMotion
 /// The opening table's motion (D179), taken from Connor's Figma prototype: the numbers that can be checked without a
 /// screen live here, and the moving pieces below.
 enum HomeMotion {
-    /// The line over the title, by the hour: "Evening at the Emma table".
-    nonisolated static func greeting(hour: Int, guest: String?) -> String {
-        let part = switch hour {
-        case 5..<12: "Morning"
-        case 12..<17: "Afternoon"
-        case 17..<22: "Evening"
-        default: "Late night"
-        }
-        return guest.map { "\(part) at the \($0) table" } ?? "\(part) at the table"
-    }
+    /// The line over the title (D193): whose table this is, the same at every hour.
+    nonisolated static var classLine: String { "Mrs. G's third period class" }
+    /// The words in the question bar under Play (D193).
+    nonisolated static var askTitle: String { "Ask Mike a Question" }
+    /// The line under her notebook, the way to her things (D193): a book to read, and a read on the table.
+    nonisolated static var bookLine: String { "You need a read" }
+
+    /// The two actions below the rail (D193), as distances down from the table's edge: Play, then the question bar
+    /// under it, then where the room for the five begins.
+    nonisolated static var playHeight: Double { 54 }
+    nonisolated static var askHeight: Double { 46 }
+    nonisolated static func playCentre(edge: Double) -> Double { edge + 58 }
+    nonisolated static func askCentre(edge: Double) -> Double { playCentre(edge: edge) + playHeight / 2 + 12 + askHeight / 2 }
+    nonisolated static func heroTop(edge: Double) -> Double { askCentre(edge: edge) + askHeight / 2 + 8 }
 
     /// Where a dealt card lands by each of the five on the blanket, as a point in the family picture, and its turn.
     static let seats: [(x: Double, y: Double, turn: Double)] = [
@@ -127,10 +131,9 @@ struct HomeHero: View {
     }
 }
 
-/// The title (D179): a greeting by the hour, then "Catch 5" rising out of a blur with one sweep of gold across it.
+/// The title (D179, D193): the class's line, then "Catch 5" rising out of a blur with one sweep of gold across it.
 struct HomeTitle: View {
     let width: Double
-    var guest: String?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var risen = false
@@ -139,7 +142,7 @@ struct HomeTitle: View {
     var body: some View {
         let font = Font.system(size: min(60, width * 0.15), weight: .bold, design: .serif)
         VStack(spacing: 4) {
-            Text(HomeMotion.greeting(hour: Calendar.current.component(.hour, from: Date()), guest: guest))
+            Text(HomeMotion.classLine)
                 .font(.system(.footnote, design: .serif).weight(.semibold)).italic().opacity(0.8)
                 .opacity(risen ? 1 : 0).offset(y: risen ? 0 : 6)
                 .animation(.easeOut(duration: 0.8).delay(0.55), value: risen)

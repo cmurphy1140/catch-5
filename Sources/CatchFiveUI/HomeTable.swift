@@ -1,8 +1,8 @@
 import SwiftUI
 import CatchFive
 
-/// The opening page as one oak table (D159, D166): the title, Play below the rail and a labelled chat tab, the five held up over
-/// the wood, her notebook, and the family picture at the bottom. Her links and her note have a page of their own, `GuestThings`. Drawn only when the build carries the pictures;
+/// The opening page as one oak table (D159, D166): the title, Play below the rail with the question bar under it (D193), the five
+/// held up over the wood, her notebook, and the family picture at the bottom. Her links and her note have a page of their own, `GuestThings`. Drawn only when the build carries the pictures;
 /// they stay out of the repository.
 struct HomeTable: View {
     /// One thing on the table that can be picked up: its picture, the line under it, and what a tap does.
@@ -42,10 +42,10 @@ struct HomeTable: View {
     /// The hero; without it, the older page is drawn.
     static var carried: Bool { SeatArt.named("GuestMenuHero") != nil }
 
-    /// "Emma's things" and its arrow, as written on the wood.
-    private func guestWords(_ guest: String) -> some View {
+    /// The line under her notebook and its arrow, as written on the wood (D193): the way to her things.
+    private var guestWords: some View {
         HStack(spacing: 6) {
-            Text("\(guest)'s things").font(.system(.headline, design: .serif))
+            Text(HomeMotion.bookLine).font(.system(.headline, design: .serif))
             Image(systemName: "arrow.right").font(.subheadline.weight(.semibold)).accessibilityHidden(true)
         }
         .shadow(color: .black.opacity(0.45), radius: 1, y: 1).frame(minHeight: 24).contentShape(Rectangle())
@@ -63,7 +63,7 @@ struct HomeTable: View {
         GeometryReader { geometry in
             ScrollView {
                 VStack(spacing: 24) {
-                    HomeTitle(width: geometry.size.width - 40, guest: guest)
+                    HomeTitle(width: geometry.size.width - 40)
                         .padding(.top, 64).padding(.bottom, 12)
                     Button(action: play) {
                         Text(dealing ? "Dealing…" : "Play")
@@ -74,11 +74,11 @@ struct HomeTable: View {
                             .background(Color.ivory, in: Capsule())
                     }
                     .buttonStyle(.plain)
-                    HomeAskTab(action: onAsk)
+                    HomeAskBar(action: onAsk).frame(maxWidth: 360)
                     if let guest {
-                        Button(action: onGuest) { guestWords(guest).padding(.vertical, 10) }
+                        Button(action: onGuest) { guestWords.padding(.vertical, 10) }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("\(guest)'s things").accessibilityHint("Her links and her note")
+                            .accessibilityLabel(HomeMotion.bookLine).accessibilityHint("Opens \(guest)'s things: her links and her note")
                     }
                     if let hero = SeatArt.named("GuestMenuHero") {
                         HomeHero(picture: hero, width: geometry.size.width - 32).accessibilityHidden(true)
@@ -111,35 +111,35 @@ struct HomeTable: View {
                 }
                 .accessibilityHidden(true)
 
-                HomeTitle(width: width, guest: guest)
+                HomeTitle(width: width)
                     .frame(width: width).position(x: width / 2, y: height * 0.085)
 
-                // Play keeps the ivory silhouette. General chat has its own labelled place on the rail.
+                // Play keeps the ivory silhouette. The question bar sits under it (D193), drawn last so it stays on top.
                 Button(action: play) {
                     Text(dealing ? "Dealing…" : "Play").font(.system(size: dealing ? 24 : 30, weight: .bold, design: .serif)).italic(dealing)
                         .foregroundStyle(Theme.Paper.greenDeep)
-                        .frame(width: min(218, width * 0.56), height: 54)
+                        .frame(width: min(218, width * 0.56), height: HomeMotion.playHeight)
                         .background(Color.ivory, in: Capsule())
                         .shadow(color: .black.opacity(0.4), radius: 4, y: 3)
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .position(x: width / 2, y: edge + 58)
-                // Without the notebook's picture, the way to her things stays as words under Play.
+                .position(x: width / 2, y: HomeMotion.playCentre(edge: edge))
+                // Without the notebook's picture, the way to her things stays as words under the question bar.
                 if let guest, SeatArt.named("GuestMenuBook") == nil {
-                    Button(action: onGuest) { guestWords(guest) }
+                    Button(action: onGuest) { guestWords }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("\(guest)'s things").accessibilityHint("Her links and her note")
-                        .position(x: width / 2, y: edge + 102)
+                        .accessibilityLabel(HomeMotion.bookLine).accessibilityHint("Opens \(guest)'s things: her links and her note")
+                        .position(x: width / 2, y: HomeMotion.heroTop(edge: edge) + 10)
                 }
 
                 if let hero = SeatArt.named("GuestMenuHero") {
-                    // A little wider than the screen, and centred between the words and the family picture's heads, so the
-                    // oak between them is filled (D166).
+                    // A little wider than the screen, and centred between the question bar and the family picture's heads,
+                    // so the oak between them is filled (D166).
                     let picnicTop = height + geometry.safeAreaInsets.bottom - width * 856 / 1837 * 0.88
                     Button(action: play) { HomeHero(picture: hero, width: width * 1.3) }
                         .buttonStyle(.plain).shadow(color: .black.opacity(0.4), radius: 5, y: 4)
-                        .position(x: width / 2, y: (edge + 118 + picnicTop) / 2)
+                        .position(x: width / 2, y: (HomeMotion.heroTop(edge: edge) + picnicTop) / 2)
                         .accessibilityHidden(true) // a second way to Play (D133)
                 }
 
@@ -171,12 +171,12 @@ struct HomeTable: View {
                             book.resizable().scaledToFit().frame(width: width * 0.24)
                                 .rotationEffect(.degrees(-9))
                                 .shadow(color: .black.opacity(0.45), radius: 5, y: 4)
-                            guestWords(guest)
+                            guestWords
                         }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(guest)'s things").accessibilityHint("Her links and her note")
+                    .accessibilityLabel(HomeMotion.bookLine).accessibilityHint("Opens \(guest)'s things: her links and her note")
                     .frame(width: width * 0.5, alignment: .leading)
                     .position(x: width * 0.29, y: picnicTop - width * 0.125)
                 } else if let box = SeatArt.named("GuestMenuBox") {
@@ -188,10 +188,9 @@ struct HomeTable: View {
                 }
 
                 RoomRail(top: edge)
-                HomeAskTab(action: onAsk)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(width: min(210, width - 40), alignment: .trailing)
-                    .position(x: width - 20 - min(210, width - 40) / 2, y: edge + 2)
+                HomeAskBar(action: onAsk)
+                    .frame(width: min(270, width - 56), height: HomeMotion.askHeight)
+                    .position(x: width / 2, y: HomeMotion.askCentre(edge: edge))
             }
         }
         .foregroundStyle(.ivory)
@@ -205,38 +204,36 @@ struct HomeTable: View {
     }
 }
 
-/// A smoked-amber label on the rail, with a solid walnut treatment when transparency is reduced.
-private struct HomeAskTab: View {
+/// The question bar under Play (D193): frosted glass the oak shows through, set like a chat's prompt line, with a
+/// bare arrow at its end. It is solid walnut when transparency is reduced.
+private struct HomeAskBar: View {
     let action: () -> Void
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 7) {
-                Image(systemName: "bubble.left").font(.callout.weight(.semibold)).accessibilityHidden(true)
-                Text("Ask anything").font(.system(.callout, design: .serif).weight(.semibold))
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 10) {
+                Text(HomeMotion.askTitle).font(.system(.title3, design: .serif)).opacity(0.9)
+                    .lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.up").font(.title3.weight(.semibold)).accessibilityHidden(true)
             }
             .foregroundStyle(.ivory)
-            .padding(.horizontal, 14).padding(.vertical, 9).frame(minHeight: 44)
+            .padding(.horizontal, 18).padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
             .background {
-                let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
                 if reduceTransparency {
-                    shape.fill(Color(red: 0.25, green: 0.15, blue: 0.09))
+                    Capsule().fill(Color(red: 0.25, green: 0.15, blue: 0.09))
                 } else {
-                    shape.fill(.ultraThinMaterial)
-                        .overlay { shape.fill(Color(red: 0.25, green: 0.15, blue: 0.09).opacity(0.88)) }
+                    Capsule().fill(.ultraThinMaterial)
                 }
             }
-            .overlay(alignment: .top) {
-                Capsule().fill(Color(red: 0.82, green: 0.69, blue: 0.43).opacity(0.6))
-                    .frame(height: 1).padding(.horizontal, 12).padding(.top, 1)
-            }
-            .shadow(color: .black.opacity(0.28), radius: 3, y: 2)
-            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay { Capsule().strokeBorder(.white.opacity(0.28), lineWidth: 1) }
+            .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Ask anything").accessibilityHint("Opens a conversation with the game's helper")
+        .accessibilityLabel(HomeMotion.askTitle).accessibilityHint("Opens a conversation with the game's helper")
     }
 }
 

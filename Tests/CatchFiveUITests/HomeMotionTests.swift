@@ -1,12 +1,22 @@
 @testable import CatchFiveUI
 import Testing
 
-@Test func theGreetingFollowsTheHourAndNamesTheGuest() {
-    #expect(HomeMotion.greeting(hour: 8, guest: "Emma") == "Morning at the Emma table")
-    #expect(HomeMotion.greeting(hour: 12, guest: "Emma") == "Afternoon at the Emma table")
-    #expect(HomeMotion.greeting(hour: 21, guest: "Emma") == "Evening at the Emma table")
-    #expect(HomeMotion.greeting(hour: 23, guest: nil) == "Late night at the table")
-    #expect(HomeMotion.greeting(hour: 4, guest: nil) == "Late night at the table")
+@Test func theOpeningTableNamesTheClassAndAsksMike() {
+    #expect(HomeMotion.classLine == "Mrs. G's third period class")
+    #expect(HomeMotion.askTitle == "Ask Mike a Question")
+    #expect(HomeMotion.bookLine == "You need a read")
+}
+
+@Test func theQuestionBarSitsUnderPlayAndAboveTheFive() {
+    // An iPhone SE's table edge and an iPhone 16 Pro Max's: the order holds on both.
+    for edge in [112.0, 160.0] {
+        let playBottom = HomeMotion.playCentre(edge: edge) + HomeMotion.playHeight / 2
+        let askTop = HomeMotion.askCentre(edge: edge) - HomeMotion.askHeight / 2
+        let askBottom = HomeMotion.askCentre(edge: edge) + HomeMotion.askHeight / 2
+        #expect(askTop - playBottom == 12)
+        #expect(HomeMotion.heroTop(edge: edge) > askBottom)
+    }
+    #expect(HomeMotion.askHeight >= 44)
 }
 
 @Test func theFiveLeansWithThePhoneButOnlySoFar() {

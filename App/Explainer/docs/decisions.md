@@ -1587,6 +1587,23 @@ only its text's height in the column, and the panel's bottom padding drops from 
 and the heading's size are unchanged. Seen in the simulator on an iPhone 17 at the default text size, in the
 `bidding`, `dealer-forced`, `trump` and `bold` stages. Not checked at larger text sizes or on the small iPhone.
 
+## D193. The opening table names the class and asks Mike under Play (2026-11-14, proposed)
+
+Connor: "I'd like the ask anything box to be under the play button in a translucent prompt bar, I want it to say
+Ask Mike a Question", and "Above the catch five title I want it to say, Mrs. G's third period class". The
+smoked-amber tab on the rail (D187) is gone. In its place a frosted capsule sits 12 pt under Play, the oak showing
+through it, with the words at the left and a bare arrow at the right like a chat's prompt line (`HomeAskBar`); it
+is solid walnut under Reduce Transparency and reads "Ask Mike a Question" to VoiceOver. The five moves down to
+start below the bar (`HomeMotion.heroTop`). The line over the title is now fixed (`HomeMotion.classLine`), so the
+greeting by the hour (D179) and `HomeMotion.greeting` are removed. On Connor's "Yes, match it", the chat's field
+carries the same words when it is opened from the opening pages (`HomeMotion.askTitle`); its heading, and the
+field's "Ask about this game" at the table, are unchanged. The line under her notebook reads "You need a read"
+in place of "Emma's things" (Connor's words, `HomeMotion.bookLine`); VoiceOver reads the line and its hint says it
+opens her things, and her page keeps its own title. `theOpeningTableNamesTheClassAndAsksMike` and
+`theQuestionBarSitsUnderPlayAndAboveTheFive` hold it. Seen in the simulator on an iPhone 16 Pro at the default
+text size, in the `home` and `chat` stages, and a tap on the bar opened the chat. Not checked at larger text
+sizes, on the small iPhone, or on a phone.
+
 ## D194. A guest build opens on her letter, then the home page (2026-11-14, proposed)
 
 Connor: "I want the first screen to be the note to her.. then the one I attached" (the home page). A build that

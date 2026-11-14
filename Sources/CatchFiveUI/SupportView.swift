@@ -358,7 +358,8 @@ struct SupportConversation: View {
 
     private var composer: some View {
         HStack(alignment: .bottom, spacing: 10) {
-            TextField(model.front ? "Ask anything" : "Ask about this game", text: $draft, axis: .vertical)
+            // Opened from the opening table, the field carries the same words as the bar that led here (D193).
+            TextField(model.front ? HomeMotion.askTitle : "Ask about this game", text: $draft, axis: .vertical)
                 .lineLimit(1...4).submitLabel(.send).onSubmit(send)
                 .focused($writing)
                 .padding(.horizontal, 16).padding(.vertical, 11)
