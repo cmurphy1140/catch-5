@@ -604,7 +604,7 @@ These are floors, not ceilings: bidding higher to keep the auction away from the
 
 ## D72. The rules sheet ends with the family's note and a way to write to us (2026-09-27)
 
-**Chosen:** After the last chapter of "How to play Catch 5" (`RulesView`), a sign-off in the display serif's italic: "We're honored you took a seat at our table. This game has been part of my family for generations. Always will be. The rules stay as they are, but if you have ideas for the app, email me. I'd love to hear them." Below it, cmurphy1140@gmail.com as an underlined ivory `Link` that opens a new mail with the subject "Catch 5". The words and the address live in `RulesText` beside `origin` (`signOff`, `contactEmail`, `contactURL`), outside the rule sections, so the verbatim check against `docs/catch-five-rules.md` is unchanged. The link is ivory, not gold, because gold keeps its established meanings.
+**Chosen:** After the last chapter of "How to play Catch 5" (`RulesView`), a sign-off in the display serif's italic: "We're honored you took a seat at our table. This game has been part of my family for generations. Always will be. The rules stay as they are, but if you have ideas for the app, share them on GitHub. I'd love to hear them." Below it, `github.com/cmurphy1140/catch-5/issues` as an underlined ivory `Link` that opens GitHub Issues. The words and the link live in `RulesText` beside `origin` (`signOff`, `contactEmail`, `contactURL`), outside the rule sections, so the verbatim check against `docs/catch-five-rules.md` is unchanged. The link is ivory, not gold, because gold keeps its established meanings.
 
 **Over:** No way for a player to reach the family from the app, or a contact line inside the rules themselves.
 

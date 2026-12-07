@@ -4,14 +4,14 @@ import Foundation
 import Testing
 
 @Test func rulesSheetEndsWithTheFamilysNoteAndAMailLink() throws {
-    #expect(RulesText.signOff == "We're honored you took a seat at our table. This game has been part of my family for generations. Always will be. The rules stay as they are, but if you have ideas for the app, email me. I'd love to hear them.")
-    #expect(RulesText.contactEmail == "cmurphy1140@gmail.com")
+    #expect(RulesText.signOff == "We're honored you took a seat at our table. This game has been part of my family for generations. Always will be. The rules stay as they are, but if you have ideas for the app, share them on GitHub. I'd love to hear them.")
+    #expect(RulesText.contactEmail == "github.com/cmurphy1140/catch-5/issues")
     let url = RulesText.contactURL
-    #expect(url.absoluteString == "mailto:cmurphy1140@gmail.com?subject=Catch%205")
+    #expect(url.absoluteString == "https://github.com/cmurphy1140/catch-5/issues")
     let parts = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
-    #expect(parts.scheme == "mailto")
-    #expect(parts.path == "cmurphy1140@gmail.com")
-    #expect(parts.queryItems == [URLQueryItem(name: "subject", value: "Catch 5")])
+    #expect(parts.scheme == "https")
+    #expect(parts.host == "github.com")
+    #expect(parts.path == "/cmurphy1140/catch-5/issues")
     // Not a rule: the verbatim check against the rules document never sees it.
     #expect(!RulesText.allText.contains(RulesText.signOff))
 }

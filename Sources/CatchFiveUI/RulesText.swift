@@ -6,11 +6,11 @@ public enum RulesText {
     /// Where the game comes from: the first line of the rules sheet and the first face of the tip card (D66, D67).
     /// Not a rule, so it lives outside `sections` and the verbatim check against the rules document.
     public static let origin = "A New England variant of Pitch, passed down through generations. We hope you enjoy it as much as we do."
-    /// The family's sign-off at the end of the rules sheet, above a mail link (N34). Not a rule either.
-    public static let signOff = "We're honored you took a seat at our table. This game has been part of my family for generations. Always will be. The rules stay as they are, but if you have ideas for the app, email me. I'd love to hear them."
-    public static let contactEmail = "cmurphy1140@gmail.com"
-    /// A new mail to `contactEmail` with the subject "Catch 5".
-    public static let contactURL = URL(string: "mailto:\(contactEmail)?subject=Catch%205")!
+    /// The family's sign-off at the end of the rules sheet, above a feedback link (N34). Not a rule either.
+    public static let signOff = "We're honored you took a seat at our table. This game has been part of my family for generations. Always will be. The rules stay as they are, but if you have ideas for the app, share them on GitHub. I'd love to hear them."
+    public static let contactEmail = "github.com/cmurphy1140/catch-5/issues"
+    /// Opens GitHub Issues for feedback and ideas about Catch 5.
+    public static let contactURL = URL(string: "https://github.com/cmurphy1140/catch-5/issues")!
 
     public struct Section: Sendable {
         public let title: String

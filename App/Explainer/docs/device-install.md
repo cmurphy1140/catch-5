@@ -34,7 +34,7 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project Cat
 security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject
 ```
 
-   It is set in `project.yml` under `settings.base` as `DEVELOPMENT_TEAM` (done on 2026-09-05 for Connor's personal team, `9LDVUD49X7`) and the project regenerated with `xcodegen generate`. `CODE_SIGN_STYLE: Automatic` lets Xcode create the provisioning profile the first time you build.
+   Keep your personal team ID out of git by copying `Local.xcconfig.example` to gitignored `Local.xcconfig` (`DEVELOPMENT_TEAM = <YOUR_TEAM_ID>`) or passing `DEVELOPMENT_TEAM=<YOUR_TEAM_ID>` to `xcodebuild` (or setting it in Xcode Signing & Capabilities locally). `CODE_SIGN_STYLE: Automatic` lets Xcode create the provisioning profile the first time you build.
 
 4. **Prepare and pair the phone.** Settings, then Privacy & Security, then Developer Mode, switch it on and restart. Connect the phone by cable, unlock it, and tap Trust. Then pair it with the Mac's developer tools, either from Xcode's Window, Devices and Simulators, or from the terminal (a prompt appears on the phone):
 

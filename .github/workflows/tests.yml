@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 # A newer push to the same branch cancels the run in progress.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -50,3 +53,20 @@ jobs:
           test -x work/simulator-build/CatchFive.app/CatchFive
           test -f work/simulator-build/CatchFive.app/Info.plist
           test -d work/simulator-build/CatchFive.app/Explainer
+
+  help-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: help/package-lock.json
+      - name: Run support core tests
+        run: node --test help/support.test.mjs
+      - name: Typecheck help API
+        working-directory: help
+        run: |
+          npm ci
+          npx tsc --noEmit

@@ -144,7 +144,7 @@ struct RulesView: View {
                 Text(RulesText.contactEmail).font(.body.weight(.semibold)).underline()
             }
             .foregroundStyle(.ivory)
-                .accessibilityHint("Opens a new email")
+                .accessibilityHint("Opens GitHub Issues")
         }
         .padding(.horizontal, 8)
         .padding(.top, 8)
