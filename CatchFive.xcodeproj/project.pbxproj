@@ -230,7 +230,7 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					75BFDC222C4BB0762654E5A7 = {
-						DevelopmentTeam = 9LDVUD49X7;
+						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -442,7 +442,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 9LDVUD49X7;
+				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Catch 5";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.card-games";
@@ -469,7 +469,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 9LDVUD49X7;
+				DEVELOPMENT_TEAM = "";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Catch 5";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.card-games";

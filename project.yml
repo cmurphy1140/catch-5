@@ -36,7 +36,8 @@ targets:
         SWIFT_VERSION: "6.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
-        DEVELOPMENT_TEAM: 9LDVUD49X7
+        # Set your local team ID in gitignored Local.xcconfig (see Local.xcconfig.example) or via xcodebuild DEVELOPMENT_TEAM=<ID>.
+        DEVELOPMENT_TEAM: ""
 schemes:
   CatchFiveApp:
     build:
